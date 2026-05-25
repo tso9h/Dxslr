@@ -1,0 +1,45 @@
+-- [[ PASTEBIN EXCLUSIVE: SEMI-LEGIT HITBOX ]] --
+-- Description: Head Size 0.9 & Full Transparency
+-- Status: Optimized for Stealth & Accuracy
+
+local HitboxSettings = {
+    Size = 0.9,             -- Kích thước đầu (0.9)
+    Transparency = 1,       -- Tàng hình hoàn toàn trên máy bạn
+    ApplyToTeammates = false -- Không áp dụng lên đồng đội (nếu game có phân đội)
+}
+
+-- Hàm xử lý tối ưu hóa và thay đổi Hitbox
+local function ExecuteHitbox()
+    for _, player in pairs(game.Players:GetPlayers()) do
+        if player ~= game.Players.LocalPlayer and player.Character then
+            -- Kiểm tra nếu là đồng đội (tùy chọn)
+            if not HitboxSettings.ApplyToTeammates and player.Team == game.Players.LocalPlayer.Team then
+                continue
+            end
+
+            local head = player.Character:FindFirstChild("Head")
+            if head then
+                -- Thiết lập kích thước chuẩn 0.9
+                head.Size = Vector3.new(HitboxSettings.Size, HitboxSettings.Size, HitboxSettings.Size)
+                
+                -- Làm tàng hình phần hitbox để tránh lộ liễu khi record/stream
+                head.Transparency = HitboxSettings.Transparency
+                
+                -- Đảm bảo không gây kẹt vật lý khi di chuyển gần
+                head.CanCollide = false
+                
+                -- Tối ưu thêm: Giảm độ bóng để máy mượt hơn
+                head.Massless = true
+            end
+        end
+    end
+end
+
+-- Vòng lặp quét liên tục để áp dụng khi đối thủ hồi sinh
+task.spawn(function()
+    while task.wait(1) do
+        pcall(ExecuteHitbox)
+    end
+end)
+
+print("--- [PASTEBIN] Hitbox Size 0.9: Loaded ---")
